@@ -53,6 +53,38 @@
 - **Reproducibility:** Versioned source references, CSV manifests, SHA-256 checksums, and validation metadata.
 - **Reuse:** Persisted as a Kaggle Dataset for direct access across notebooks without repeated downloads.
 
+
+### Experimental Model Configurations (M0, M1, M2)
+
+All three configurations use the pretrained `facebook/wav2vec2-base-960h` ASR model, which contains 12 Transformer encoder layers. The experiment compares different levels of selective fine-tuning under controlled noisy-speech conditions.
+
+~~~text
+M0 — Baseline (Frozen Model)
+     Original pretrained Wav2Vec2 checkpoint.
+     No fine-tuning or parameter updates.
+     Trainable Parameters: 0 (0%)
+
+M1 — Limited Selective Fine-Tuning
+     Fine-tune the last 2 encoder layers + CTC head.
+     Freeze all remaining model parameters.
+     Trainable Parameters: 14.20M (15.04%)
+
+M2 — Extended Selective Fine-Tuning
+     Fine-tune the last 4 encoder layers + CTC head.
+     Freeze all remaining model parameters.
+     Trainable Parameters: 28.38M (30.06%)
+~~~
+
+**Why these configurations?**
+
+- **M0:** Establishes the performance of the unchanged pretrained model.
+- **M1:** Tests whether adapting a smaller portion of the model improves noisy-speech recognition.
+- **M2:** Tests whether doubling the number of trainable encoder layers provides additional robustness gains.
+
+**Experimental rationale:** M1 and M2 use identical training data, noise augmentation, optimization settings, and training schedules. Varying the trainable encoder depth enables a controlled comparison of ASR robustness against adaptation capacity and measured computational cost.
+
+-----------------------------------------------------------
+
 ### 04.2. ASR Environment & Model Smoke Test
 
 **Kaggle Notebook:** [01 — ASR Environment & Smoke Test](https://www.kaggle.com/code/dilojanravindrarasa/01-asr-environment-smoke-test)
@@ -163,7 +195,7 @@
 
 ============================================================================
 
-## 04. Experimental Pipeline
+## 05. Experimental Pipeline
 
 The project follows a reproducible experimental pipeline to investigate resource-efficient adaptation of Wav2Vec2 for automatic speech recognition under noisy conditions. It compares a pretrained baseline with two selective fine-tuning configurations using controlled training and evaluation protocols.
 
