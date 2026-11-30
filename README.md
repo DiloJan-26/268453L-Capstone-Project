@@ -38,6 +38,23 @@
 | E1 | Evaluation Metric | Hugging Face `evaluate` – Word Error Rate (WER) | Evaluation metric for measuring ASR transcription errors. | [WER Metric Documentation](https://github.com/huggingface/evaluate/blob/main/metrics/wer/README.md) | — |
 | B1 | Optional Benchmark (only for referencing) | CHiME-4: Real and Simulated Noisy Speech | Potential external noisy-speech benchmark. Not directly comparable with LibriSpeech–MUSAN without checking task alignment and licensing. | [CHiME-4 Dataset](https://www.chimechallenge.org/challenges/chime4/data) | — |
 
+------------------------------------------
+### Abbreviations and Technical Terms
+
+| Abbreviation | Full Form | Description |
+|---|---|---|
+| **ASR** | Automatic Speech Recognition | Converting spoken audio into text. |
+| **CTC** | Connectionist Temporal Classification | Training objective for speech recognition without explicit character-level alignment. |
+| **WER** | Word Error Rate | Measures transcription errors at the word level. |
+| **CER** | Character Error Rate | Measures transcription errors at the character level. |
+| **SNR** | Signal-to-Noise Ratio | Measures speech signal strength relative to background interference. |
+| **dB** | Decibel | Unit used to express SNR levels. |
+| **PEFT** | Parameter-Efficient Fine-Tuning | Adapting a pretrained model by updating a limited subset of parameters. |
+| **RTF** | Real-Time Factor | Ratio of inference processing time to audio duration. |
+| **SHA-256** | Secure Hash Algorithm 256-bit | Cryptographic hash used for artifact integrity verification. |
+| **pp** | Percentage Points | Absolute difference between two percentage values. |
+--------------------------------------
+
 ============================================================================
 
 
