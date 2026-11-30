@@ -111,6 +111,188 @@
 - Validated 36 deterministic mixture reconstructions with accurate target SNR.
 - Saved EDA figures, fixed evaluation recipes, integrity reports, and artifact checksums.
 
+
+### 04.8. Baseline ASR Evaluation & Training Setup
+
+**Kaggle Notebook:** [07 — ASR Baseline and Training Validation](https://www.kaggle.com/code/dilojanravindrarasa/07-asr-baseline-and-training-validation)
+
+- Evaluated the frozen pretrained Wav2Vec2 baseline (M0) on 3,250 fixed development cases across 13 acoustic conditions.
+- Established baseline performance: 2.709% clean WER and 36.658% noisy macro-WER.
+- Configured M1 and M2 selective fine-tuning with the CTC objective, AdamW optimizer, and controlled training settings.
+- Validated trainable parameters, gradient updates, frozen-layer integrity, and checkpoint recovery.
+- Profiled GPU memory and training performance for both fine-tuning configurations.
+- Saved baseline predictions, evaluation metrics, GPU profiling results, and training setup reports.
+
+### 04.9. M1 — Selective Fine-Tuning
+
+**Kaggle Notebook:** [08 — ASR M1 Fine-Tuning](https://www.kaggle.com/code/dilojanravindrarasa/08-asr-m1-fine-tuning)
+
+- Fine-tuned the last 2 Wav2Vec2 encoder layers and CTC head, updating 14.20 million parameters (15.04%).
+- Completed 3 training epochs (17,025 optimizer steps) using deterministic clean/noisy augmentation.
+- Evaluated each epoch using the fixed development benchmark and predefined clean-WER regression constraint.
+- Selected Epoch 2 with 4.095% clean WER and 34.998% noisy macro-WER.
+- Achieved a 1.661 percentage-point noisy-WER improvement over the M0 development baseline.
+- Saved the selected model, training checkpoints, validation results, and reproducibility metadata.
+
+### 04.10. M2 — Selective Fine-Tuning
+
+**Kaggle Notebook:** [09 — ASR M2 Fine-Tuning](https://www.kaggle.com/code/dilojanravindrarasa/09-asr-m2-fine-tuning)
+
+- Fine-tuned the last 4 Wav2Vec2 encoder layers and CTC head, updating 28.38 million parameters (30.06%).
+- Completed 3 training epochs (17,025 optimizer steps) using the same training schedule and augmentation configuration as M1.
+- Verified identical data ordering, augmentation seeds, and experimental settings for controlled model comparison.
+- Selected Epoch 3 with 3.507% clean WER and 33.134% noisy macro-WER.
+- Achieved a 1.864 percentage-point noisy-WER improvement over the selected M1 development model.
+- Saved the selected model, training checkpoints, comparative evaluation results, and integrity reports.
+
+### 04.11. Independent Test Evaluation & Comparative Analysis
+
+**Kaggle Notebook:** [10 — ASR Independent Test Evaluation](https://www.kaggle.com/code/dilojanravindrarasa/10-asr-independent-test-evaluation)
+
+- Evaluated M0, M1, and M2 on 600 held-out LibriSpeech recordings using independent test speakers and MUSAN noise sources.
+- Generated 7,800 deterministic test cases per model across 13 acoustic conditions, totaling 23,400 model-case evaluations.
+- Applied identical frozen-model inference, CTC decoding, and text normalization for fair comparison.
+- Measured noisy macro-WER of 35.888% (M0), 34.832% (M1), and 33.322% (M2).
+- Demonstrated a 2.566 percentage-point (7.15% relative) noisy-WER reduction for M2 versus M0, with a 0.781 percentage-point clean-WER increase.
+- Analyzed performance across noise categories, SNR levels, and test subsets, alongside trainable parameters, training time, and inference efficiency.
+- Performed paired speaker-level bootstrap analysis with 2,000 replicates and verified experiment reproducibility using SHA-256 checksums.
+- Saved individual model predictions, evaluation metrics, statistical comparisons, resource summaries, and final result reports.
+
+
 **Notebook Outputs:** Saved Kaggle notebook versions include generated artifacts, which can be accessed from each notebook's **Output** section.
 
+============================================================================
 
+## 04. Experimental Pipeline
+
+The project follows a reproducible experimental pipeline to investigate resource-efficient adaptation of Wav2Vec2 for automatic speech recognition under noisy conditions. It compares a pretrained baseline with two selective fine-tuning configurations using controlled training and evaluation protocols.
+
+```mermaid
+flowchart TB
+
+    subgraph DATA["01 — Data Preparation and EDA"]
+        direction TB
+
+        LS["LibriSpeech<br/>Speech Audio and Transcripts"]
+        MUS["MUSAN<br/>Noise, Competing Speech and Music"]
+
+        PRE["Speech Preprocessing<br/>16 kHz Mono Audio Validation<br/>Transcript Normalization"]
+        EDA["Exploratory Data Analysis<br/>Audio Duration, Dataset Distributions<br/>and Noise Characteristics"]
+
+        SPLIT["Speaker-Disjoint<br/>Speech Data Partitioning"]
+        NSPLIT["Source-Disjoint<br/>Noise Data Partitioning"]
+
+        TR["Training<br/>5,675 Utterances / 20 Hours"]
+        DEV["Development Selection<br/>250 Dev-Clean Utterances"]
+        TEST["Held-Out Test<br/>300 Test-Clean + 300 Test-Other"]
+
+        NT["Training Noise<br/>36 Sources"]
+        ND["Development Noise<br/>12 Sources"]
+        NX["Test Noise<br/>12 Sources"]
+
+        LS --> PRE
+        PRE --> EDA
+        PRE --> SPLIT
+        MUS --> NSPLIT
+
+        SPLIT --> TR
+        SPLIT --> DEV
+        SPLIT --> TEST
+
+        NSPLIT --> NT
+        NSPLIT --> ND
+        NSPLIT --> NX
+    end
+
+    subgraph TRAIN["02 — Baseline and Selective Fine-Tuning"]
+        direction TB
+
+        BASE["Pretrained Wav2Vec2 Base 960h"]
+
+        AUG["Deterministic Training Augmentation<br/>Clean and Noisy Speech<br/>Noise / Speech / Music<br/>20, 10, 5, 0 dB SNR"]
+
+        M0["M0 — Pretrained Baseline<br/>No Fine-Tuning"]
+
+        M1["M1 — Selective Fine-Tuning<br/>Last 2 Encoder Layers + CTC Head<br/>14.20M Trainable Parameters"]
+
+        M2["M2 — Selective Fine-Tuning<br/>Last 4 Encoder Layers + CTC Head<br/>28.38M Trainable Parameters"]
+
+        TR --> AUG
+        NT --> AUG
+
+        BASE --> M0
+        BASE --> M1
+        BASE --> M2
+
+        AUG --> M1
+        AUG --> M2
+    end
+
+    subgraph VALIDATION["03 — Development Evaluation and Checkpoint Selection"]
+        direction TB
+
+        DEVREC["Fixed Development Recipes<br/>250 Utterances × 13 Conditions<br/>3,250 Evaluation Cases"]
+
+        DEVEVAL["Development Evaluation<br/>WER / CER Across Clean<br/>and 12 Noisy Conditions"]
+
+        SELECT["Constrained Checkpoint Selection<br/>Minimize Noisy Macro-WER<br/>Clean-WER Regression ≤ 2 pp"]
+
+        BEST1["Selected M1<br/>Epoch 2"]
+        BEST2["Selected M2<br/>Epoch 3"]
+
+        DEV --> DEVREC
+        ND --> DEVREC
+
+        DEVREC --> DEVEVAL
+        M0 --> DEVEVAL
+        M1 --> DEVEVAL
+        M2 --> DEVEVAL
+
+        DEVEVAL --> SELECT
+        SELECT --> BEST1
+        SELECT --> BEST2
+    end
+
+    subgraph EVALUATION["04 — Independent Test Evaluation"]
+        direction TB
+
+        TESTREC["Fixed Test Recipes<br/>600 Utterances × 13 Conditions<br/>7,800 Cases per Model"]
+
+        INFER["Frozen ASR Inference<br/>M0 / Selected M1 / Selected M2<br/>Identical Audio and Decoding"]
+
+        METRICS["Performance Evaluation<br/>Clean WER / CER<br/>Noisy Macro-WER / CER<br/>Noise Category and SNR"]
+
+        ANALYSIS["Comparative Analysis<br/>Paired Bootstrap Uncertainty<br/>Trainable Parameters<br/>Training Cost and Inference RTF"]
+
+        RESULTS["Experimental Findings<br/>23,400 Model-Case Evaluations<br/>Accuracy and Efficiency Trade-offs"]
+
+        TEST --> TESTREC
+        NX --> TESTREC
+
+        TESTREC --> INFER
+        M0 --> INFER
+        BEST1 --> INFER
+        BEST2 --> INFER
+
+        INFER --> METRICS
+        METRICS --> ANALYSIS
+        ANALYSIS --> RESULTS
+    end
+
+    classDef data fill:#E8F1FF,stroke:#4075B8,color:#17365D
+    classDef model fill:#E7F4E8,stroke:#388B50,color:#1D5630
+    classDef evaluation fill:#FFF1DD,stroke:#D28A2A,color:#794500
+    classDef output fill:#F0E8FF,stroke:#8657B5,color:#492878
+
+    class LS,MUS,PRE,EDA,SPLIT,NSPLIT,TR,DEV,TEST,NT,ND,NX,AUG data
+    class BASE,M0,M1,M2,BEST1,BEST2 model
+    class DEVREC,DEVEVAL,SELECT,TESTREC,INFER,METRICS,ANALYSIS evaluation
+    class RESULTS output
+```
+
+### Experimental Controls
+
+- **Controlled adaptation:** M1 and M2 use identical pretrained initialization, training data, augmentation, optimization settings and training schedules. Only the number of trainable encoder layers differs.
+- **Checkpoint selection:** Models are selected using development-set noisy macro-WER, subject to the predefined clean-WER regression constraint.
+- **Independent testing:** Test speech and noise sources are isolated from training and development. The test set is not used for fine-tuning, hyperparameter tuning or checkpoint selection.
+- **Reproducibility:** Fixed random seeds, deterministic augmentation recipes, model checkpoints and SHA-256 checksums support experiment verification.
