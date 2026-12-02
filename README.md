@@ -64,8 +64,8 @@
 
 **Kaggle Dataset:** [asr-capstone-assets-v1](https://www.kaggle.com/datasets/dilojanravindrarasa/asr-capstone-assets-v1)
 
-- **LibriSpeech:** 6,775 recordings, including 20 hours of training speech and separate development/test subsets.
-- **MUSAN:** 60 recordings across noise, competing speech, and music categories, partitioned into train/dev/test.
+- **LibriSpeech:** 6,775 speech recordings totaling approximately 22.07 hours, including 20 hours of training speech and separate development/test subsets.
+- **MUSAN:** 60 interference recordings across noise, competing speech, and music, partitioned into 36 training, 12 development, and 12 test sources.
 - **Pretrained Model:** `facebook/wav2vec2-base-960h` with processor and tokenizer.
 - **Reproducibility:** Versioned source references, CSV manifests, SHA-256 checksums, and validation metadata.
 - **Reuse:** Persisted as a Kaggle Dataset for direct access across notebooks without repeated downloads.
