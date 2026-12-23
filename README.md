@@ -57,7 +57,6 @@
 
 ============================================================================
 
-
 ## 04. Kaggle Datasets & Notebook Works
 
 ### 04.1. Prepared ASR Dataset
@@ -69,11 +68,12 @@
 - **Pretrained Model:** `facebook/wav2vec2-base-960h` with processor and tokenizer.
 - **Reproducibility:** Versioned source references, CSV manifests, SHA-256 checksums, and validation metadata.
 - **Reuse:** Persisted as a Kaggle Dataset for direct access across notebooks without repeated downloads.
+- **Final evaluation:** A separate benchmark of 600 additional LibriSpeech recordings (300 test-clean and 300 test-other, 63 speakers) and 24 previously unused MUSAN sources was prepared in [Notebook 16](https://www.kaggle.com/code/dilojanravindrarasa/16-asr-fresh-evaluation-preparation).
 
 
 ### Experimental Model Configurations (M0, M1, M2)
 
-All three configurations use the pretrained `facebook/wav2vec2-base-960h` ASR model, which contains 12 Transformer encoder layers. The experiment compares different levels of selective fine-tuning under controlled noisy-speech conditions.
+The initial three configurations use the pretrained `facebook/wav2vec2-base-960h` ASR model, which contains 12 Transformer encoder layers. The initial experiment compares different levels of selective fine-tuning under controlled noisy-speech conditions.
 
 ~~~text
 M0 — Baseline (Frozen Model)
@@ -99,6 +99,23 @@ M2 — Extended Selective Fine-Tuning
 - **M2:** Tests whether doubling the number of trainable encoder layers provides additional robustness gains.
 
 **Experimental rationale:** M1 and M2 use identical training data, noise augmentation, optimization settings, and training schedules. Varying the trainable encoder depth enables a controlled comparison of ASR robustness against adaptation capacity and measured computational cost.
+
+-----------------------------------------------------------
+
+### Extended Experimental Model Configurations (M-head, M3, M2-Clean)
+
+| Model | Adaptation configuration | Trainable parameters | Trainable fraction | Selected epoch |
+|---|---|---:|---:|---:|
+| M-head | CTC projection head only | 24,608 | 0.026% | 1 |
+| M3 | All active model parameters | 94,395,552 | 99.999% | 3 |
+| M2-Clean | Last four encoder layers + CTC head; clean-only training | 28,376,096 | 30.061% | 2 |
+| M2-Clean-E3 | Epoch-three checkpoint of the same M2-Clean run | 28,376,096 | 30.061% | 3 (matched control) |
+
+- **M-head:** Establishes a very low adaptation-capacity reference.
+- **M3:** Establishes the unrestricted full active-parameter fine-tuning reference.
+- **M2-Clean:** Isolates the contribution of controlled noise augmentation while preserving the M2 parameter mask and training schedule.
+
+All configurations share the same 94,396,320-parameter inference architecture. M3 excludes the inactive masked-spectrum embedding (768 parameters; internal SpecAugment disabled). The final comparison contains **six model configurations, five separately initialized adaptation runs and seven evaluated checkpoints**. M2-Clean-E3 is not a separate training run.
 
 -----------------------------------------------------------
 
@@ -198,134 +215,168 @@ M2 — Extended Selective Fine-Tuning
 
 **Kaggle Notebook:** [10 — ASR Independent Test Evaluation](https://www.kaggle.com/code/dilojanravindrarasa/10-asr-independent-test-evaluation)
 
-- Evaluated M0, M1, and M2 on 600 held-out LibriSpeech recordings using independent test speakers and MUSAN noise sources.
+- Conducted the initial independent evaluation of M0, M1 and M2 using 600 held-out LibriSpeech recordings and separate MUSAN sources.
 - Generated 7,800 deterministic test cases per model across 13 acoustic conditions, totaling 23,400 model-case evaluations.
 - Applied identical frozen-model inference, CTC decoding, and text normalization for fair comparison.
 - Measured noisy macro-WER of 35.888% (M0), 34.832% (M1), and 33.322% (M2).
 - Demonstrated a 2.566 percentage-point (7.15% relative) noisy-WER reduction for M2 versus M0, with a 0.781 percentage-point clean-WER increase.
 - Analyzed performance across noise categories, SNR levels, and test subsets, alongside trainable parameters, training time, and inference efficiency.
 - Performed paired speaker-level bootstrap analysis with 2,000 replicates and verified experiment reproducibility using SHA-256 checksums.
-- Saved individual model predictions, evaluation metrics, statistical comparisons, resource summaries, and final result reports.
+- Saved individual model predictions, evaluation metrics, statistical comparisons and resource summaries. These initial results are retained separately from the fresh final evaluation in Notebook 17.
 
+### 04.12. Experimental Audit and Extended Protocol
 
-**Notebook Outputs:** Saved Kaggle notebook versions include generated artifacts, which can be accessed from each notebook's **Output** section.
+**Kaggle Notebook:** [11 — ASR Experimental Audit](https://www.kaggle.com/code/dilojanravindrarasa/11-asr-experimental-audit)
+
+- Verified provenance, checkpoint hashes, speech and interference manifests, historical predictions and training schedule integrity.
+- Defined the extended six-configuration comparison, resource constraints, ablation controls and fresh evaluation protocol before final testing.
+
+### 04.13. Standardized GPU Resource Profiling
+
+**Kaggle Notebook:** [12 — ASR Resource Profiling](https://www.kaggle.com/code/dilojanravindrarasa/12-asr-resource-profiling)
+
+- Profiled M-head, M1, M2 and M3 on matched workloads, with warm-up, repeated timings, frozen-parameter validation and longest-recording stress tests.
+- Established full-tuning feasibility and measured matched GPU memory, step time and optimizer-state storage.
+
+### 04.14. M3 — Full Active-Parameter Fine-Tuning
+
+**Kaggle Notebook:** [13 — ASR M3 Fine-Tuning](https://www.kaggle.com/code/dilojanravindrarasa/13-asr-m3-fine-tuning)
+
+- Fine-tuned all active parameters (94,395,552) using the shared three-epoch schedule and original pretrained initialization.
+- Selected epoch 3: 3.066% development clean WER and 19.848% development noisy macro-WER; exported the selected model and measured resource requirements.
+
+### 04.15. M-head — CTC Projection Head Fine-Tuning
+
+**Kaggle Notebook:** [14 — ASR Head Fine-Tuning](https://www.kaggle.com/code/dilojanravindrarasa/14-asr-head-fine-tuning)
+
+- Adapted only 24,608 CTC projection-head parameters (0.026%), holding the backbone frozen.
+- Selected epoch 1: 2.961% development clean WER and 36.328% development noisy macro-WER; completed the same full three-epoch schedule.
+
+### 04.16. M2-Clean — Noise Augmentation Ablation
+
+**Kaggle Notebook:** [15 — ASR Clean-Only Ablation](https://www.kaggle.com/code/dilojanravindrarasa/15-asr-clean-only-ablation)
+
+- Retained the M2 mask, shared training order, initialization and optimization settings while disabling additive interference.
+- Exported both the development-selected epoch 2 and the epoch-3 matched control to distinguish adaptation from the contribution of acoustic augmentation.
+
+### 04.17. Fresh Independent Benchmark Preparation
+
+**Kaggle Notebook:** [16 — ASR Fresh Evaluation Preparation](https://www.kaggle.com/code/dilojanravindrarasa/16-asr-fresh-evaluation-preparation)
+
+- Verified and froze all seven checkpoints before selecting additional speech and interference recordings.
+- Prepared 600 fresh speech recordings from 63 speakers and 24 unused MUSAN sources; verified disjointness, 7,800 deterministic recipes and file checksums.
+
+### 04.18. Fresh Independent Evaluation
+
+**Kaggle Notebook:** [17 — ASR Fresh Independent Evaluation](https://www.kaggle.com/code/dilojanravindrarasa/17-asr-fresh-independent-evaluation)
+
+- Applied identical clean/noisy recipes, greedy CTC decoding and scoring to all seven frozen checkpoints: 54,600 matched evaluations.
+- Validated complete, unique predictions and measured WER, CER, inference RTF, processing time and augmentation ablation outcomes.
+
+### 04.19. Paired Statistical Analysis
+
+**Kaggle Notebook:** [18 — ASR Statistical Analysis](https://www.kaggle.com/code/dilojanravindrarasa/18-asr-statistical-analysis)
+
+- Reproduced original metrics and computed 2,000 paired, stratified speaker-cluster bootstrap replicates with 95% percentile confidence intervals.
+- Saved ten paired comparisons, model/condition/speech-split summaries and deterministic bootstrap evidence.
+
+### 04.20. Resource-Constrained Model Selection
+
+**Kaggle Notebook:** [19 — ASR Resource-Constrained Selection](https://www.kaggle.com/code/dilojanravindrarasa/19-asr-resource-constrained-selection)
+
+- Applied the predefined development-only selection policy across seven resource-budget scenarios and performed Pareto analysis.
+- Selected M2 under combined constraints and M3 under unrestricted constraints; joined independent test results only for reporting and verified selection decisions remained unchanged.
+
+### 04.21. Research Visualizations and Error Analysis
+
+**Kaggle Notebook:** [20 — ASR Research Visualizations](https://www.kaggle.com/code/dilojanravindrarasa/20-asr-research-visualizations)
+
+- Verified all 54,600 word-edit alignments; analyzed substitutions, deletions, insertions, paired case outcomes and illustrative transcripts.
+- Exported nine research figures (PNG and PDF), 19 result tables, a figure manifest and an integrity inventory covering 38 supporting artifacts.
+
+**Notebook Outputs:** Each completed saved Kaggle notebook version includes its generated artifacts, accessible through the notebook's **Output** section. The complete final research evidence is available in [Notebook 20](https://www.kaggle.com/code/dilojanravindrarasa/20-asr-research-visualizations).
 
 ============================================================================
 
 ## 05. Experimental Pipeline
 
-The project follows a reproducible experimental pipeline to investigate resource-efficient adaptation of Wav2Vec2 for automatic speech recognition under noisy conditions. It compares a pretrained baseline with two selective fine-tuning configurations using controlled training and evaluation protocols.
+The end-to-end experimental pipeline compares an unchanged pretrained baseline, four noisy-speech adaptation configurations and a clean-only ablation. Development-based checkpoint and budget selection are separated from independent test evaluation.
 
 ```mermaid
 flowchart TB
-
     subgraph DATA["01 — Data Preparation and EDA"]
-        direction TB
-
-        LS["LibriSpeech<br/>Speech Audio and Transcripts"]
-        MUS["MUSAN<br/>Noise, Competing Speech and Music"]
-
-        PRE["Speech Preprocessing<br/>16 kHz Mono Audio Validation<br/>Transcript Normalization"]
-        EDA["Exploratory Data Analysis<br/>Audio Duration, Dataset Distributions<br/>and Noise Characteristics"]
-
-        SPLIT["Speaker-Disjoint<br/>Speech Data Partitioning"]
-        NSPLIT["Source-Disjoint<br/>Noise Data Partitioning"]
-
-        TR["Training<br/>5,675 Utterances / 20 Hours"]
-        DEV["Development Selection<br/>250 Dev-Clean Utterances"]
-        TEST["Held-Out Test<br/>300 Test-Clean + 300 Test-Other"]
-
-        NT["Training Noise<br/>36 Sources"]
-        ND["Development Noise<br/>12 Sources"]
-        NX["Test Noise<br/>12 Sources"]
-
+        LS["LibriSpeech: speech and transcripts"]
+        MUS["MUSAN: noise, speech and music"]
+        PRE["Validate mono 16 kHz audio, manifests and checksums"]
+        EDA["Exploratory Data Analysis"]
+        SPLIT["Speaker / source-disjoint partitions"]
+        TR["Train: 5,675 utterances + 36 noise sources"]
+        DEV["Development: 250 dev-clean utterances + 12 noise sources"]
+        TEST["Initial test: 600 utterances + 12 noise sources"]
         LS --> PRE
+        MUS --> PRE
         PRE --> EDA
         PRE --> SPLIT
-        MUS --> NSPLIT
-
         SPLIT --> TR
         SPLIT --> DEV
         SPLIT --> TEST
-
-        NSPLIT --> NT
-        NSPLIT --> ND
-        NSPLIT --> NX
     end
 
-    subgraph TRAIN["02 — Baseline and Selective Fine-Tuning"]
-        direction TB
-
-        BASE["Pretrained Wav2Vec2 Base 960h"]
-
-        AUG["Deterministic Training Augmentation<br/>Clean and Noisy Speech<br/>Noise / Speech / Music<br/>20, 10, 5, 0 dB SNR"]
-
-        M0["M0 — Pretrained Baseline<br/>No Fine-Tuning"]
-
-        M1["M1 — Selective Fine-Tuning<br/>Last 2 Encoder Layers + CTC Head<br/>14.20M Trainable Parameters"]
-
-        M2["M2 — Selective Fine-Tuning<br/>Last 4 Encoder Layers + CTC Head<br/>28.38M Trainable Parameters"]
-
-        TR --> AUG
-        NT --> AUG
-
+    subgraph TRAIN["02 — Controlled Model Adaptation"]
+        BASE["Pretrained Wav2Vec2-base-960h"]
+        MIX["Deterministic clean / noisy recipes"]
+        CLEAN["Matched clean-only training"]
+        M0["M0: frozen baseline"]
+        CAND["M-head / M1 / M2 / M3"]
+        AB["M2-Clean"]
+        PROF["Standardized GPU profiling and full-run resource logs"]
+        TR --> MIX
+        TR --> CLEAN
         BASE --> M0
-        BASE --> M1
-        BASE --> M2
-
-        AUG --> M1
-        AUG --> M2
+        BASE --> CAND
+        BASE --> AB
+        MIX --> CAND
+        CLEAN --> AB
+        CAND --> PROF
     end
 
     subgraph VALIDATION["03 — Development Evaluation and Checkpoint Selection"]
-        direction TB
-
-        DEVREC["Fixed Development Recipes<br/>250 Utterances × 13 Conditions<br/>3,250 Evaluation Cases"]
-
-        DEVEVAL["Development Evaluation<br/>WER / CER Across Clean<br/>and 12 Noisy Conditions"]
-
-        SELECT["Constrained Checkpoint Selection<br/>Minimize Noisy Macro-WER<br/>Clean-WER Regression ≤ 2 pp"]
-
-        BEST1["Selected M1<br/>Epoch 2"]
-        BEST2["Selected M2<br/>Epoch 3"]
-
+        DEVREC["Fixed development recipes: 3,250 cases"]
+        METRICS["Clean WER and noisy macro-WER"]
+        SELECT["Minimize noisy macro-WER; clean WER ≤ 4.709%"]
+        SAVE["Freeze seven checkpoints, including M2-Clean-E3"]
+        RULE["Predefined adaptation-resource constraints"]
+        BUDGET["Development-based resource-constrained model selection"]
         DEV --> DEVREC
-        ND --> DEVREC
-
-        DEVREC --> DEVEVAL
-        M0 --> DEVEVAL
-        M1 --> DEVEVAL
-        M2 --> DEVEVAL
-
-        DEVEVAL --> SELECT
-        SELECT --> BEST1
-        SELECT --> BEST2
+        DEVREC --> METRICS
+        M0 --> METRICS
+        CAND --> METRICS
+        AB --> METRICS
+        METRICS --> SELECT
+        SELECT --> SAVE
+        M0 --> SAVE
+        AB -->|Epoch-three control| SAVE
+        SELECT --> BUDGET
+        PROF --> BUDGET
+        RULE --> BUDGET
     end
 
-    subgraph EVALUATION["04 — Independent Test Evaluation"]
-        direction TB
-
-        TESTREC["Fixed Test Recipes<br/>600 Utterances × 13 Conditions<br/>7,800 Cases per Model"]
-
-        INFER["Frozen ASR Inference<br/>M0 / Selected M1 / Selected M2<br/>Identical Audio and Decoding"]
-
-        METRICS["Performance Evaluation<br/>Clean WER / CER<br/>Noisy Macro-WER / CER<br/>Noise Category and SNR"]
-
-        ANALYSIS["Comparative Analysis<br/>Paired Bootstrap Uncertainty<br/>Trainable Parameters<br/>Training Cost and Inference RTF"]
-
-        RESULTS["Experimental Findings<br/>23,400 Model-Case Evaluations<br/>Accuracy and Efficiency Trade-offs"]
-
-        TEST --> TESTREC
-        NX --> TESTREC
-
-        TESTREC --> INFER
-        M0 --> INFER
-        BEST1 --> INFER
-        BEST2 --> INFER
-
-        INFER --> METRICS
-        METRICS --> ANALYSIS
+    subgraph EVALUATION["04 — Independent Evaluation and Final Analysis"]
+        HIST["Initial benchmark: M0, M1, M2"]
+        FRESH["Fresh benchmark: 600 utterances, 63 speakers, 24 new MUSAN sources"]
+        INFER["Frozen inference: 7 checkpoints × 7,800 cases"]
+        ANALYSIS["WER / CER, SNR, paired bootstrap and ablation"]
+        RESULTS["Accuracy–resource trade-offs and final recommendations"]
+        TEST --> HIST
+        M0 --> HIST
+        SELECT -->|Original M1 and M2 checkpoints| HIST
+        SAVE --> FRESH
+        SAVE --> INFER
+        FRESH --> INFER
+        INFER --> ANALYSIS
         ANALYSIS --> RESULTS
+        HIST --> RESULTS
+        BUDGET --> RESULTS
     end
 
     classDef data fill:#E8F1FF,stroke:#4075B8,color:#17365D
@@ -333,15 +384,212 @@ flowchart TB
     classDef evaluation fill:#FFF1DD,stroke:#D28A2A,color:#794500
     classDef output fill:#F0E8FF,stroke:#8657B5,color:#492878
 
-    class LS,MUS,PRE,EDA,SPLIT,NSPLIT,TR,DEV,TEST,NT,ND,NX,AUG data
-    class BASE,M0,M1,M2,BEST1,BEST2 model
-    class DEVREC,DEVEVAL,SELECT,TESTREC,INFER,METRICS,ANALYSIS evaluation
+    class LS,MUS,PRE,EDA,SPLIT,TR,DEV,TEST,MIX,CLEAN,FRESH data
+    class BASE,M0,CAND,AB,SAVE model
+    class PROF,DEVREC,METRICS,SELECT,RULE,BUDGET,HIST,INFER,ANALYSIS evaluation
     class RESULTS output
 ```
 
 ### Experimental Controls
 
-- **Controlled adaptation:** M1 and M2 use identical pretrained initialization, training data, augmentation, optimization settings and training schedules. Only the number of trainable encoder layers differs.
-- **Checkpoint selection:** Models are selected using development-set noisy macro-WER, subject to the predefined clean-WER regression constraint.
-- **Independent testing:** Test speech and noise sources are isolated from training and development. The test set is not used for fine-tuning, hyperparameter tuning or checkpoint selection.
-- **Reproducibility:** Fixed random seeds, deterministic augmentation recipes, model checkpoints and SHA-256 checksums support experiment verification.
+- **Controlled adaptation:** All adaptation runs start from the original pretrained checkpoint. M-head, M1, M2 and M3 share the same speech order, augmentation recipes, optimizer and training schedule. M2-Clean uses the same M2 mask and speech order without additive interference.
+- **Checkpoint selection:** Select the eligible epoch with the lowest noisy macro-WER on fixed development data. The clean development WER must not exceed M0's 2.709% by more than 2 percentage points (4.709% limit). The epoch-three clean-only checkpoint is also retained for epoch-matched comparison.
+- **Fixed evaluation:** One clean and twelve noisy conditions (three interference categories × 0, 5, 10 and 20 dB SNR), shared across models. Noisy macro-WER is the arithmetic mean of the twelve noisy condition-level WERs, each computed from pooled word counts.
+- **Independent testing:** The initial three-model benchmark is reported separately. The final benchmark uses additional speech speakers and interference sources; model checkpoints and the selection protocol are frozen before final testing. The resource selection calculation uses development results and measured adaptation resources for M-head, M1, M2 and M3, not test scores.
+- **Statistical analysis:** 2,000 paired, stratified speaker-cluster bootstrap replicates produce 95% pointwise confidence intervals. WER and CER use consistent transcript normalization and greedy CTC decoding.
+- **Reproducibility:** Fixed seeds, deterministic recipes, verified model and data hashes, and resumable full-state checkpoints.
+
+### Shared Training Configuration
+
+| Setting | Value |
+|---|---|
+| Backbone | `facebook/wav2vec2-base-960h` |
+| Training data | 5,675 unique speech utterances (20.003 hours) |
+| Epochs / optimizer steps | 3 / 17,025 |
+| Batch size / precision | 1 utterance / FP32 |
+| Optimizer | AdamW |
+| Learning rate / weight decay | 2e-5 / 0.01 |
+| Warm-up / gradient clipping | 851 steps / 1.0 |
+| Loss | CTC |
+| Training seed | 42 |
+| Internal LayerDrop and SpecAugment | Disabled |
+
+Each noisy-adaptation epoch contains approximately 25% clean audio and an approximately equal share of environmental noise, competing speech and music. The three training epochs process approximately 60.010 audio-hours, not 60 hours of distinct source speech.
+
+============================================================================
+
+## 06. Experimental Results and Findings
+
+### 06.1. Development Checkpoint Results
+
+| Checkpoint | Selected epoch | Clean WER (%) | Noisy macro-WER (%) |
+|---|---:|---:|---:|
+| M0 | — | 2.709 | 36.658 |
+| M-head | 1 | 2.961 | 36.328 |
+| M1 | 2 | 4.095 | 34.998 |
+| M2 | 3 | 3.507 | 33.134 |
+| M3 | 3 | 3.066 | 19.848 |
+| M2-Clean | 2 | 3.171 | 37.201 |
+| M2-Clean-E3 | 3 | 3.213 | 37.301 |
+
+### 06.2. Initial Independent Benchmark
+
+| Model | Clean WER (%) | Noisy macro-WER (%) |
+|---|---:|---:|
+| M0 | 5.235 | 35.888 |
+| M1 | 6.814 | 34.832 |
+| M2 | 6.016 | 33.322 |
+
+This first benchmark provided evidence for the original M0/M1/M2 comparison. It comprises 23,400 matched model-case evaluations and is not pooled with the final benchmark, which contains new speech speakers and interference sources.
+
+### 06.3. Final Independent Benchmark
+
+The primary evaluation includes 600 fresh utterances × 13 acoustic conditions × seven checkpoints, totaling 54,600 model-case evaluations.
+
+| Checkpoint | Clean WER (%) | Noisy macro-WER (%) | Clean CER (%) | Noisy macro-CER (%) |
+|---|---:|---:|---:|---:|
+| M0 | 6.055 | 30.459 | 1.920 | 17.265 |
+| M-head | 6.576 | 29.860 | 2.011 | 17.674 |
+| M1 | 7.899 | 29.154 | 2.166 | 15.509 |
+| **M2** | 6.675 | 27.153 | 2.045 | 14.532 |
+| M3 | 7.055 | 19.829 | 2.349 | 10.040 |
+| M2-Clean | 6.510 | 31.013 | 2.020 | 17.776 |
+| M2-Clean-E3 | 6.493 | 31.171 | 2.006 | 17.917 |
+
+- **M2 vs M0:** 3.306 pp absolute and 10.855% relative noisy-WER reduction; noisy macro-CER improves by 2.733 pp. Clean WER increases by 0.620 pp.
+- **M3 vs M0:** 10.630 pp noisy-WER reduction; M3 has the lowest aggregate noisy WER and CER among the evaluated checkpoints.
+- **Interference-specific performance:** M2 reduces average competing-speech WER from 57.622% to 46.942%. Its average environmental-noise and music WERs are slightly worse than M0. Aggregate improvement does not imply uniform robustness.
+- **Generalization:** M2 improves noisy macro-WER on both fresh test-clean (24.645% → 21.628%) and fresh test-other (37.720% → 34.053%) partitions.
+
+### 06.4. Measured Adaptation Resources
+
+| Configuration | Trainable fraction (%) | Peak allocated (GiB) | Peak reserved (GiB) | Training-step hours | Optimizer steps/s |
+|---|---:|---:|---:|---:|---:|
+| M-head | 0.026 | 1.293 | 4.617 | 1.478 | 3.200 |
+| M1 | 15.043 | 1.423 | 4.811 | 1.608 | 2.941 |
+| M2 | 30.061 | 1.559 | 4.951 | 1.618 | 2.924 |
+| M3 | 99.999 | 2.172 | 5.826 | 2.311 | 2.046 |
+| M2-Clean | 30.061 | 1.563 | 4.951 | 1.638 | 2.888 |
+
+M0 performs no adaptation; M2-Clean-E3 shares the M2-Clean run and incurs no additional training-run measurement. Single-GPU training-step hours equal measured training-step GPU-hours.
+
+**M2 relative to full active-parameter fine-tuning (M3):**
+
+| Measurement | M3 | M2 | Relative reduction |
+|---|---:|---:|---:|
+| Trainable parameters | 94,395,552 | 28,376,096 | 69.939% |
+| Peak allocated GPU memory | 2.172 GiB | 1.559 GiB | 28.249% |
+| Peak reserved GPU memory | 5.826 GiB | 4.951 GiB | 15.018% |
+| Training-step wall time | 2.311 h | 1.618 h | 30.006% |
+
+In standardized matched profiling, M2 also reduced peak allocated GPU memory by 28.621% and median optimizer-step duration by 21.405% relative to M3. Full-run training-step time excludes development evaluation and checkpoint-writing overhead. The inference architecture is unchanged, so these adaptation savings do not establish a smaller deployable model or lower inference latency.
+
+### 06.5. Resource-Constrained Model Selection
+
+| Budget scenario | Trainable limit | Allocated GPU limit | Training-step limit | Recommended model | Final noisy WER (%) |
+|---|---:|---:|---:|---|---:|
+| Very low adaptation capacity | 5% | — | — | **M-head** | 29.860 |
+| Limited adaptation capacity | 20% | — | — | **M1** | 29.154 |
+| Moderate adaptation capacity | 35% | — | — | **M2** | 27.153 |
+| Unrestricted adaptation capacity | 100% | — | — | **M3** | 19.829 |
+| Constrained GPU allocation | — | 2 GiB | — | **M2** | 27.153 |
+| Limited training-step duration | — | — | 2 h | **M2** | 27.153 |
+| Combined resource constraints | 35% | 2 GiB | 2 h | **M2** | 27.153 |
+
+A dash denotes no explicit limit for that resource. The combined scenario recommends **M2**: 30.061% trainable parameters, 1.559 GiB peak allocated GPU memory and 1.618 training-step hours, with 3.507% development clean WER within the 4.709% limit. M3 exceeds the combined resource budgets but is preferred when those adaptation-resource limits are removed.
+
+### 06.6. Statistical Comparisons and Noise Augmentation Ablation
+
+Positive noisy gains below indicate lower noisy macro-WER for the candidate; negative clean changes indicate lower clean WER. All differences are percentage points.
+
+| Comparison | Noisy WER gain (pp) | 95% CI | Clean WER change (pp) |
+|---|---:|---|---:|
+| M-head vs M0 | 0.599 | [0.412, 0.795] | 0.521 |
+| M1 vs M0 | 1.305 | [0.957, 1.668] | 1.844 |
+| M2 vs M0 | 3.306 | [2.951, 3.683] | 0.620 |
+| M3 vs M0 | 10.630 | [9.673, 11.638] | 1.001 |
+| M2 vs M1 | 2.001 | [1.761, 2.250] | -1.224 |
+| M3 vs M2 | 7.324 | [6.502, 8.167] | 0.380 |
+| M2 vs M2-Clean | 3.861 | [3.527, 4.222] | 0.165 |
+| M2 vs M2-Clean-E3 | 4.018 | [3.679, 4.392] | 0.182 |
+
+The M2 vs M0 noisy gain interval excludes zero; its clean WER regression is also supported (95% CI: 0.320–0.942 pp). These paired intervals assess speaker-sampling uncertainty conditional on fixed checkpoints and mixture recipes, rather than variation across independent training seeds.
+
+**Noise augmentation ablation:** The epoch-three M2-Clean-E3 checkpoint has 31.171% noisy macro-WER versus 27.153% for M2. The epoch-matched difference is **4.018 pp** (95% CI: 3.679–4.392), supporting multi-condition adaptation relative to clean-only training under identical model capacity and nominal update count. The clean-only epoch-three model performs worse than M0 under noise. This separates the contribution of acoustic augmentation from simply applying further fine-tuning.
+
+### 06.7. Final Research Evidence
+
+M2 reduces noisy word insertions per 100 reference words from 7.091 to 2.567, while deletions increase from 2.682 to 4.281. This illustrates why the aggregate improvement must be interpreted alongside condition-specific and utterance-level errors.
+
+The [final research visualization notebook](https://www.kaggle.com/code/dilojanravindrarasa/20-asr-research-visualizations) contains the nine figures (PNG and PDF), 19 CSV tables, representative transcriptions and artifact inventory:
+
+- Overall recognition accuracy and confidence intervals.
+- WER across SNR levels, interference categories and speech partitions.
+- Resource–accuracy trade-offs and relative resource savings.
+- Paired statistical comparisons, clean-only ablation and word-error composition.
+
+All 54,600 word alignments and 38 supporting artifacts were verified. Access the saved output files directly through the notebook's **Output** section.
+
+============================================================================
+
+## 07. Reproducibility
+
+### 07.1. Execution Environment
+
+| Component | Recorded environment |
+|---|---|
+| Execution platform | Kaggle Notebooks |
+| GPU | One NVIDIA Tesla T4 (14.56 GiB reported) |
+| Python | 3.13.18 (recorded CPU audit environment) |
+| PyTorch | 2.11.0+cu130 (recorded GPU environment) |
+| Transformers | 5.20.2 (recorded GPU environment) |
+| Audio and data packages | NumPy, pandas, SoundFile, Hugging Face Datasets, matplotlib, RapidFuzz (where used) |
+| Training / bootstrap seed | 42 |
+| Fresh benchmark selection seed | 2026 |
+
+Exact versions of all ancillary packages and CPU/RAM specifications were not recorded consistently. A complete historical environment lockfile and independent full-system rerun are not claimed.
+
+### 07.2. Reproduction Procedure
+
+1. Open the prepared [Kaggle dataset](https://www.kaggle.com/datasets/dilojanravindrarasa/asr-capstone-assets-v1) and the numbered notebook links in Section 04.
+2. Attach the dataset and saved predecessor notebook outputs as Kaggle inputs. Each notebook's input-verification cells identify its required files and integrity checks.
+3. Use one Tesla T4 GPU for training, inference and GPU profiling. Use CPU for data audits, recipe preparation, statistical analysis, resource selection and visualizations as appropriate.
+4. Enable Internet access for external source retrieval where required. Configure `HF_TOKEN` through Kaggle Secrets for authenticated Hugging Face source acquisition; never store the token in the repository.
+5. Execute the notebooks in dependency order: 01–04 data preparation; 05–06 augmentation and development recipes; 07–10 initial comparison; 11–12 audit and profiling; 13–15 extended adaptation; 16–17 fresh benchmark and inference; 18–20 statistics, selection and research evidence.
+6. Save complete notebook versions and their outputs. For training resumption, verify the checkpoint identity, configuration, schedule and progress before continuing.
+
+To reproduce final reporting without training, attach the verified saved evaluation and resource artifacts and rerun Notebooks 18–20. To inspect results without rerunning any experiment, open the saved outputs of Notebooks 17–20.
+
+### 07.3. Reproducibility Evidence
+
+| Evidence | Location |
+|---|---|
+| Dataset version, source provenance, manifests and hashes | [Persistent dataset](https://www.kaggle.com/datasets/dilojanravindrarasa/asr-capstone-assets-v1) · [Notebook 04](https://www.kaggle.com/code/dilojanravindrarasa/04-asr-data-preparation) |
+| Deterministic augmentation and fixed development recipes | [Notebook 05](https://www.kaggle.com/code/dilojanravindrarasa/05-asr-noise-augmentation) · [Notebook 06](https://www.kaggle.com/code/dilojanravindrarasa/06-asr-eda-fixed-evaluation) |
+| Extended protocol, checkpoint integrity and standardized resource profiling | [Notebook 11](https://www.kaggle.com/code/dilojanravindrarasa/11-asr-experimental-audit) · [Notebook 12](https://www.kaggle.com/code/dilojanravindrarasa/12-asr-resource-profiling) |
+| Frozen model registry, fresh manifests and evaluation recipes | [Notebook 16](https://www.kaggle.com/code/dilojanravindrarasa/16-asr-fresh-evaluation-preparation) |
+| Verified per-case predictions and inference measurements | [Notebook 17](https://www.kaggle.com/code/dilojanravindrarasa/17-asr-fresh-independent-evaluation) |
+| Bootstrap results and paired uncertainty estimates | [Notebook 18](https://www.kaggle.com/code/dilojanravindrarasa/18-asr-statistical-analysis) |
+| Budget recommendations and model-selection evidence | [Notebook 19](https://www.kaggle.com/code/dilojanravindrarasa/19-asr-resource-constrained-selection) |
+| Final tables, figures, error analysis and SHA-256 inventory | [Notebook 20](https://www.kaggle.com/code/dilojanravindrarasa/20-asr-research-visualizations) |
+
+============================================================================
+
+## 08. Limitations and Conclusion
+
+### Limitations
+
+- Final evaluation uses controlled additive mixtures of read English speech and realistic interference sources rather than uncontrolled field recordings. The new speaker/source partitions are independent of project adaptation and development data, but upstream pretraining-data independence is not established.
+- Training uses a bounded 20-hour speech subset, three epochs and a single training seed. The confidence intervals measure conditional speaker-sampling uncertainty, not training-seed variability.
+- Aggregate noisy robustness improves, but some interference conditions regress and the unchanged M0 retains the best clean WER on the fresh benchmark.
+- Resource measurements are hardware- and workload-specific; parameter-efficient adaptation does not imply inference compression, lower total energy consumption or a smaller deployed model.
+
+### Conclusion
+
+The project demonstrates a measured trade-off between recognition robustness and adaptation resources. Under the predefined combined limits of 35% trainable parameters, 2 GiB allocated GPU memory and 2 training-step hours, **M2 is the recommended configuration**. It improves noisy macro-WER from 30.459% to 27.153% relative to M0, while reducing trainable parameters by 69.939%, allocated GPU memory by 28.249% and measured training-step time by 30.006% relative to M3.
+
+M3 achieves the best unrestricted noisy WER (19.829%), while the epoch-matched clean-only ablation demonstrates a 4.018 pp noisy-WER benefit from controlled noise augmentation. Together, these findings support an evidence-based approach to resource-constrained ASR adaptation rather than a claim that one model is universally superior.
+
+Future work includes repeated training across seeds, external real-world noise benchmarks, and matched comparisons with other parameter-efficient methods.
+
+**Implementation and final results:** [Kaggle notebook directory and results](#04-kaggle-datasets--notebook-works) · [Final experimental evidence](https://www.kaggle.com/code/dilojanravindrarasa/20-asr-research-visualizations)
