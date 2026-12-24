@@ -296,6 +296,18 @@ All configurations share the same 94,396,320-parameter inference architecture. M
 
 **Notebook Outputs:** Each completed saved Kaggle notebook version includes its generated artifacts, accessible through the notebook's **Output** section. The complete final research evidence is available in [Notebook 20](https://www.kaggle.com/code/dilojanravindrarasa/20-asr-research-visualizations).
 
+
+### 04.22. Interactive ASR Model Demonstration
+
+**Kaggle Notebook:** [21 — ASR Model Demonstration](https://www.kaggle.com/code/dilojanravindrarasa/21-asr-model-demonstration)
+
+- Provides interactive comparison of M0 (pretrained baseline), M2 (selective fine-tuning), and M3 (full active-parameter fine-tuning) using held-out speech recordings.
+- Supports configurable speech samples, interference categories, and signal-to-noise ratios (SNR), with clean and noisy audio playback.
+- Generates model transcriptions, WER/CER comparisons, multi-condition evaluations, and summaries of recognition performance and adaptation resources.
+
+> **Note:** This supplementary notebook demonstrates the trained models in action using frozen checkpoints. No additional training or modification of the independent benchmark results is performed. Individual demonstration cases are illustrative rather than substitutes for aggregate evaluation.
+
+**Final Project Demonstration Video:** [Watch on YouTube](https://youtu.be/WERR8y9HBLU)
 ============================================================================
 
 ## 05. Experimental Pipeline
