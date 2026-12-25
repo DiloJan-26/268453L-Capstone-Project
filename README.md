@@ -9,6 +9,12 @@
 **RQ3 — generalization:** Do gains survive when evaluated on noise recordings not used for training, without unacceptable clean-speech regression?  
 **RQ4 — resource evidence:** What are the measured peak GPU memory, wall-clock training duration, GPU-hours, trainable parameter fractions, and throughput for each training configuration?
 
+## Project Demonstration Videos
+
+- **Milestone 2 — Technical Checkpoint Demonstration:** [Watch on YouTube](https://youtu.be/5PLTWyTzF_I)
+- **Milestone 3 — Final Project Demonstration:** [Watch on YouTube](https://youtu.be/WERR8y9HBLU)
+
+---
 ===============================================================
 
 ## 02. Literature Review
@@ -307,7 +313,6 @@ All configurations share the same 94,396,320-parameter inference architecture. M
 
 > **Note:** This supplementary notebook demonstrates the trained models in action using frozen checkpoints. No additional training or modification of the independent benchmark results is performed. Individual demonstration cases are illustrative rather than substitutes for aggregate evaluation.
 
-**Final Project Demonstration Video:** [Watch on YouTube](https://youtu.be/WERR8y9HBLU)
 ============================================================================
 
 ## 05. Experimental Pipeline
