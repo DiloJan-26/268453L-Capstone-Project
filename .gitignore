@@ -2,19 +2,6 @@
 Zreports/
 docs/
 
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.ipynb_checkpoints/
-
-# Credentials
-.env
-.env.*
-!.env.example
-*.key
-
 # Local datasets and downloaded models
 data/
 checkpoints/
@@ -27,5 +14,3 @@ cache/
 # Temporary files
 *.tmp
 *.log
-.DS_Store
-Thumbs.db
