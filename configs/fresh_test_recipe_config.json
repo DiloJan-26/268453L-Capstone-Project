@@ -1,0 +1,57 @@
+{
+  "augmentation_sha256": "c78ec883154d0866878478480ffa94955268433b1db70f4f15ed854aafab38b6",
+  "cases_per_model": 7800,
+  "cer_includes_spaces": true,
+  "conditions_per_utterance": 13,
+  "decoding": "Greedy CTC",
+  "extended_protocol_sha256": "ae2ae41ca6105a846b5925b644c5ec8225f039bb09b5fae9cebb7052dd59d896",
+  "frozen_model_registry_sha256": "851f804b3f20854f1bcf352a1e29e04bd2b4f3c648162292f8ab46a71b274fbc",
+  "librispeech_repo": "openslr/librispeech_asr",
+  "librispeech_revision": "71cacbfb7e2354c4226d01e70d77d5fca3d04ba1",
+  "mixture_generation": "Validated mix_at_snr with frozen seed_hex",
+  "model_selection_allowed": false,
+  "models": [
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "M-head",
+    "M2-Clean",
+    "M2-Clean-E3"
+  ],
+  "musan_repo": "corypaik/musan",
+  "musan_revision": "76f9882cfa4475efe11508ac9aa32722f84ca5b7",
+  "noise_categories": [
+    "clean",
+    "noise",
+    "speech",
+    "music"
+  ],
+  "noise_manifest_sha256": "fad6dd9042054a0d77ad144c0e1d2c029967892b1da025fbf5658d7d86f659ee",
+  "noise_source_counts": {
+    "music": 8,
+    "noise": 8,
+    "speech": 8
+  },
+  "primary_metric": "Mean corpus WER across 12 noisy conditions",
+  "protocol": "asr-independent-test-v2",
+  "recipe_sha256": "69d9adc0e930e92a8fe8028778193b27020a1b7f600453a94908e0194be6b585",
+  "sampling_rate_hz": 16000,
+  "seed": 2026,
+  "selection_policy_sha256": "86d4ec75d764798c0271524f6178ab59b5980946b350e5746af27a556c7eaa65",
+  "snr_levels_db": [
+    20,
+    10,
+    5,
+    0
+  ],
+  "source_assignment": "Seeded balanced assignment per noisy condition",
+  "speech_counts": {
+    "test_clean": 300,
+    "test_other": 300
+  },
+  "speech_manifest_sha256": "ac58000961f68d08368d0039f9806fd552b5411142938c3690faba35000626da",
+  "test_utterances": 600,
+  "total_inference_cases_planned": 54600,
+  "training_allowed": false
+}

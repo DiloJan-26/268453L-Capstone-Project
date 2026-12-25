@@ -1,0 +1,400 @@
+{
+  "artifact_hashes": {
+    "dataset_integrity_audit.json": "c8dee84f253f65ae7a0d904cf14fb43c2f951c06dc52a666188e464cca049822",
+    "development_epoch_audit.csv": "0a8bfe48644c382bc90294f03ee2a6b59733071ea9e670837b6ee82a85a07838",
+    "development_results_audit.csv": "09dc9d74dcd3600ac60d58eb17bf20f837bb3b979f9a8ee3e5c2383e0a7b29b4",
+    "development_selection_preview.csv": "c160fffcb209f9b54b2b0838c8ebc3d0297f847e32b048cb2dc18e4cdbae22ae",
+    "extended_experiment_controls.json": "e0dc9eefeb1481fd78143b8f665d7f1de4dd4d64e7e64710d5952e2aae4287e7",
+    "extended_model_configurations.json": "7b77a8026bc452a53a6ae649c3ede5f26714d332109b0038215d273187277acb",
+    "frozen_model_hashes.json": "ef7e68cf3e416a93b9808cffdfe22efcd92c8497950f7f487295ba6d6d32d03d",
+    "historical_resource_audit.csv": "daf8305d876fc07dadb753fd0f76e26c275a78dbac7e764bee435e4834ec8b67",
+    "historical_test_audit.csv": "4d6ed9963d65e4cc14b1e3ff4cdbfae5c95113c5a9a37a6032a46bdfea99f46d",
+    "model_configuration_registry.csv": "22308dc561b87440d06213e8241d8a991da00aba855a800ece50ba300c4ba1ce",
+    "resource_constrained_selection_protocol.json": "ea158e03ee80464272a995364ae4b8bfabe07760224150a7a099e89184008e9e"
+  },
+  "dataset_integrity": {
+    "artifact_sha256": {
+      "augmentation_sha256": "c78ec883154d0866878478480ffa94955268433b1db70f4f15ed854aafab38b6",
+      "development_recipes_sha256": "46585e82a166309c5198d3754d9870883087595a8f99917c354543130efe162a",
+      "noise_manifest_sha256": "76286395f5e6dfac518c502a8bd1a75470bf1cbd0bcea889274000e3e6cde9fe",
+      "speech_manifest_sha256": "7b95dd17c64fbeb8f687a4508b1260a3b4ef685aed6863009f69c3803e5c576e"
+    },
+    "development_cases": 3250,
+    "development_recipes_sha256": "46585e82a166309c5198d3754d9870883087595a8f99917c354543130efe162a",
+    "noise_source_overlap": false,
+    "noise_sources": 60,
+    "original_test_cases_per_model": 7800,
+    "original_test_recipes_sha256": "0ebe1b095d61e189406a0562d9fae9fe07082a3635d0af6a36683e6529efde23",
+    "speaker_overlap": false,
+    "speech_partition_counts": {
+      "dev_clean": 250,
+      "dev_other": 250,
+      "test_clean": 300,
+      "test_other": 300,
+      "train": 5675
+    },
+    "speech_recordings": 6775,
+    "status": "PASS",
+    "training_schedule_sha256": "b14e2ca60c2593e56e4735a68631d8c82747da430f4896abfcd98a66cbf8046e",
+    "training_schedule_steps": 17025
+  },
+  "extended_experiment_controls": {
+    "benchmarking": {
+      "comparison_rules": {
+        "do_not_infer_energy_consumption_from_GPU_hours": true,
+        "document_hardware_or_configuration_differences": true,
+        "report_missing_measurements_explicitly": true,
+        "separate_probes_from_official_full_runs": true,
+        "separate_training_from_inference_resources": true,
+        "separate_training_step_time_from_end_to_end_time": true
+      },
+      "hardware": {
+        "active_gpus": 1,
+        "batch_size": 1,
+        "precision": "FP32",
+        "preferred_gpu": "Tesla T4",
+        "same_environment_across_matched_probes": true
+      },
+      "measurements": [
+        "trainable_parameters",
+        "trainable_parameter_fraction",
+        "peak_allocated_gpu_memory",
+        "peak_reserved_gpu_memory",
+        "post_model_load_gpu_memory",
+        "optimizer_state_memory",
+        "training_step_wall_time",
+        "optimizer_steps_per_second",
+        "audio_seconds_per_wall_second",
+        "training_step_GPU_hours",
+        "development_evaluation_time",
+        "end_to_end_session_time_where_available",
+        "checkpoint_storage_bytes",
+        "inference_forward_RTF",
+        "inference_end_to_end_latency"
+      ],
+      "profiling": {
+        "candidate_models": [
+          "M-head",
+          "M1",
+          "M2",
+          "M3"
+        ],
+        "gradient_validation_required": true,
+        "include_optimizer_state_initialization": true,
+        "initial_weights": "Original pretrained M0",
+        "match_examples_and_order_across_models": true,
+        "probe_weights_not_used_for_official_training": true,
+        "representative_audio_duration_selection": true,
+        "reset_memory_statistics_per_run": true,
+        "synchronize_CUDA_before_and_after_timing": true,
+        "target_repeats": 3,
+        "test_longest_training_examples_separately": true,
+        "timed_steps_per_repeat": 64,
+        "use_training_data_only": true,
+        "warmup_steps": 8
+      }
+    },
+    "checkpoint_selection": {
+      "clean_wer_limit": 0.0470894582108357,
+      "if_no_eligible_epoch": "Retain the minimum noisy-development-WER checkpoint as an explicitly ineligible diagnostic reference.",
+      "ineligible_models_excluded_from_budget_recommendations": true,
+      "primary_rule": "Minimum development noisy macro-WER subject to the original clean-WER constraint.",
+      "test_results_not_used_to_choose_checkpoints": true,
+      "tie_break": "Earliest epoch"
+    },
+    "independent_evaluation": {
+      "CER_definition": "sum(character_errors) / sum(reference_characters)",
+      "CER_includes_spaces": true,
+      "WER_definition": "sum(word_errors) / sum(reference_words)",
+      "bootstrap_cluster": "speaker",
+      "bootstrap_replicates": 2000,
+      "bootstrap_seed": 42,
+      "bootstrap_stratification": "speech_split",
+      "check_source_identity_and_checksum_overlap": true,
+      "conditions_per_utterance": 13,
+      "data_availability_fallback": "Reduce fresh evaluation size using predetermined availability criteria before scoring, document deviations. If fresh held-out data cannot be established, label reused T9 comparisons as exploratory.",
+      "exclude_all_original_manifest_utterances": true,
+      "exclude_all_original_noise_source_ids": true,
+      "exclude_original_test_speakers_where_feasible": true,
+      "exclude_training_and_development_speakers": true,
+      "freeze_source_revisions_and_manifests_before_scoring": true,
+      "further_training_allowed_after_test_access": false,
+      "greedy_CTC_decoding": true,
+      "include_clean_condition": true,
+      "minimum_noise_sources_per_category": 4,
+      "model_selection_allowed": false,
+      "noise_categories": [
+        "noise",
+        "speech",
+        "music"
+      ],
+      "noise_dataset": "MUSAN",
+      "original_T9_benchmark": "Historical reference, preserved",
+      "primary_metric": "Unweighted mean of 12 corpus-level noisy-condition WERs",
+      "protocol": "asr-independent-test-v2",
+      "reuse_original_text_normalization": true,
+      "sample_rate_hz": 16000,
+      "secondary_metrics": [
+        "Clean WER",
+        "CER",
+        "Noise-category WER",
+        "SNR-specific WER",
+        "Test-clean/test-other WER",
+        "Inference forward RTF"
+      ],
+      "selection_seed": 2026,
+      "shared_recipes_across_all_models": true,
+      "snr_levels_db": [
+        20,
+        10,
+        5,
+        0
+      ],
+      "speaker_balanced_selection": true,
+      "speech_dataset": "LibriSpeech",
+      "status": "SPECIFIED_NOT_GENERATED",
+      "target_noise_sources_per_category": 8,
+      "target_speech_counts": {
+        "test_clean": 300,
+        "test_other": 300
+      }
+    },
+    "known_limitations": [
+      "Original independent test results have already been observed.",
+      "Fresh evaluation is required for the extended comparison.",
+      "The pretrained model was trained using LibriSpeech.",
+      "Additive interference mixtures are simulated noisy conditions.",
+      "Selective parameter updates do not reduce model inference size.",
+      "Historical training-step timing is not total elapsed session time.",
+      "Bootstrap uncertainty does not measure training-seed variability."
+    ],
+    "noise_augmentation_ablation": {
+      "ablation_model": "M2-Clean",
+      "added_noise_disabled": true,
+      "also_report_development_selected_checkpoint": true,
+      "epoch_matched_comparison": 3,
+      "independent_initialization_from_M0": true,
+      "reference_model": "M2",
+      "same_optimizer_and_step_budget": true,
+      "same_speech_order": true,
+      "same_trainable_parameter_mask": true,
+      "same_training_speech": true,
+      "status": "CONDITIONAL"
+    },
+    "repeatability": {
+      "additional_seed": 123,
+      "prefer_matched_repeat_of_key_configurations": true,
+      "report_training_seed_variability_separately": true,
+      "status": "CONDITIONAL"
+    }
+  },
+  "frozen_original_models": {
+    "M0": "44900ff174b8a064a7c14cc1350af71de1477bfe4f6378ff0e6e86011956335d",
+    "M1": "0caa6cf57d6cf3bae0acf0d079b9e6b9c888d8c7d0dfacd0086c13eb2d3d33e3",
+    "M2": "006761cf35d9fbea3d934ccd2ca1869ff8ab48ec1964e68addc355f7e49d96fe"
+  },
+  "model_configurations": {
+    "model_backbone": "facebook/wav2vec2-base-960h",
+    "models": {
+      "M-head": {
+        "description": "CTC output head adaptation only",
+        "role": "minimal_adaptation_reference",
+        "status": "PLANNED",
+        "train_all_active_parameters": false,
+        "train_ctc_head": true,
+        "trainable_encoder_layers": [],
+        "trainable_parameters": null,
+        "training_condition": "multi_condition"
+      },
+      "M0": {
+        "description": "Unchanged pretrained baseline",
+        "role": "baseline",
+        "status": "COMPLETE",
+        "train_all_active_parameters": false,
+        "train_ctc_head": false,
+        "trainable_encoder_layers": [],
+        "trainable_parameters": 0,
+        "training_condition": "none"
+      },
+      "M1": {
+        "description": "Last two encoder layers and CTC head",
+        "role": "selective_adaptation",
+        "status": "COMPLETE",
+        "train_all_active_parameters": false,
+        "train_ctc_head": true,
+        "trainable_encoder_layers": [
+          10,
+          11
+        ],
+        "trainable_parameters": 14200352,
+        "training_condition": "multi_condition"
+      },
+      "M2": {
+        "description": "Last four encoder layers and CTC head",
+        "role": "selective_adaptation",
+        "status": "COMPLETE",
+        "train_all_active_parameters": false,
+        "train_ctc_head": true,
+        "trainable_encoder_layers": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "trainable_parameters": 28376096,
+        "training_condition": "multi_condition"
+      },
+      "M2-Clean": {
+        "description": "Clean-only adaptation with M2 parameter mask",
+        "role": "noise_augmentation_ablation",
+        "status": "CONDITIONAL",
+        "train_all_active_parameters": false,
+        "train_ctc_head": true,
+        "trainable_encoder_layers": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "trainable_parameters": 28376096,
+        "training_condition": "clean_only"
+      },
+      "M3": {
+        "description": "Full active-parameter fine-tuning",
+        "role": "full_fine_tuning_reference",
+        "status": "PLANNED",
+        "train_all_active_parameters": true,
+        "train_ctc_head": true,
+        "trainable_encoder_layers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "trainable_parameters": null,
+        "training_condition": "multi_condition"
+      }
+    },
+    "protocol_version": "2.0",
+    "shared_training_configuration": {
+      "augmentation_sha256": "c78ec883154d0866878478480ffa94955268433b1db70f4f15ed854aafab38b6",
+      "batch_size": 1,
+      "clean_wer_limit": 0.04708945821083578,
+      "ctc_loss_reduction": "mean",
+      "ctc_zero_infinity": false,
+      "development_recipes_sha256": "46585e82a166309c5198d3754d9870883087595a8f99917c354543130efe162a",
+      "epochs": 3,
+      "gradient_clip": 1.0,
+      "layerdrop": 0.0,
+      "learning_rate": 2e-05,
+      "lr_scheduler": "linear_warmup_linear_decay_to_10pct",
+      "noise_manifest_sha256": "76286395f5e6dfac518c502a8bd1a75470bf1cbd0bcea889274000e3e6cde9fe",
+      "precision": "FP32",
+      "schedule_sha256": "b14e2ca60c2593e56e4735a68631d8c82747da430f4896abfcd98a66cbf8046e",
+      "seed": 42,
+      "selection": "minimum_noisy_macro_wer_subject_to_clean_limit",
+      "source_checkpoint_sha256": "44900ff174b8a064a7c14cc1350af71de1477bfe4f6378ff0e6e86011956335d",
+      "spec_augment": false,
+      "speech_manifest_sha256": "7b95dd17c64fbeb8f687a4508b1260a3b4ef685aed6863009f69c3803e5c576e",
+      "test_evaluation": false,
+      "total_steps": 17025,
+      "warmup_steps": 851,
+      "weight_decay": 0.01
+    },
+    "source_model_sha256": "44900ff174b8a064a7c14cc1350af71de1477bfe4f6378ff0e6e86011956335d",
+    "total_parameters": 94396320,
+    "training_policy": {
+      "clean_only_ablation_keeps_speech_order": true,
+      "clean_only_schedule_hash": null,
+      "exclude_inactive_parameters_from_M3": true,
+      "initialize_every_new_model_from_original_M0": true,
+      "layerdrop_enabled": false,
+      "resume_from_full_state_checkpoint": true,
+      "reuse_M1_or_M2_adapted_weights": false,
+      "reuse_probe_checkpoints": false,
+      "shared_multi_condition_schedule": "b14e2ca60c2593e56e4735a68631d8c82747da430f4896abfcd98a66cbf8046e",
+      "spec_augment_enabled": false,
+      "verify_new_trainable_parameter_counts": true
+    }
+  },
+  "next_task": {
+    "description": "Full Fine-Tuning Feasibility and Standardized GPU Profiling",
+    "official_training_started": false,
+    "requires_GPU": true,
+    "task": "T12"
+  },
+  "original_experimental_evidence_preserved": true,
+  "project": "Resource-Efficient Adaptation of Automatic Speech Recognition under Realistic Noise Conditions",
+  "protocol_version": "2.0",
+  "resource_constrained_selection": {
+    "M0_fallback_does_not_imply_zero_inference_cost": true,
+    "budget_interpretation": "Illustrative adaptation-resource scenarios.",
+    "final_selection_pending": true,
+    "preview_scope": "Existing M0/M1/M2 development results only",
+    "resource_budgets": [
+      {
+        "max_trainable_pct": 5.0,
+        "scenario": "Very low adaptation capacity"
+      },
+      {
+        "max_trainable_pct": 20.0,
+        "scenario": "Limited adaptation capacity"
+      },
+      {
+        "max_trainable_pct": 35.0,
+        "scenario": "Moderate adaptation capacity"
+      },
+      {
+        "max_trainable_pct": 100.0,
+        "scenario": "Unrestricted adaptation capacity"
+      },
+      {
+        "max_peak_allocated_gib": 2.0,
+        "scenario": "Constrained GPU allocation"
+      },
+      {
+        "max_training_step_hours": 2.0,
+        "scenario": "Limited training-step duration"
+      },
+      {
+        "max_peak_allocated_gib": 2.0,
+        "max_trainable_pct": 35.0,
+        "max_training_step_hours": 2.0,
+        "scenario": "Combined resource constraints"
+      }
+    ],
+    "selection_policy": {
+      "ablation_excluded_from_selection": [
+        "M2-Clean"
+      ],
+      "adaptation_candidates": [
+        "M-head",
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "clean_WER_allowed_regression_pp": 2.0,
+      "clean_WER_limit_pct": 4.70894582108357,
+      "fallback_model": "M0",
+      "independent_test_used_for_selection": false,
+      "objective": "minimize_noisy_macro_WER",
+      "require_improvement_over_M0_noisy_WER": true,
+      "resource_budget_scope": "adaptation_only",
+      "selection_dataset": "fixed_development_benchmark",
+      "tie_break_order": [
+        "noisy_macro_WER_pct",
+        "trainable_parameters",
+        "model"
+      ]
+    }
+  },
+  "status": "EXTENDED_PROTOCOL_DEFINED"
+}

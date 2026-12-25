@@ -1,0 +1,132 @@
+{
+  "model_backbone": "facebook/wav2vec2-base-960h",
+  "models": {
+    "M-head": {
+      "description": "CTC output head adaptation only",
+      "role": "minimal_adaptation_reference",
+      "status": "PLANNED",
+      "train_all_active_parameters": false,
+      "train_ctc_head": true,
+      "trainable_encoder_layers": [],
+      "trainable_parameters": null,
+      "training_condition": "multi_condition"
+    },
+    "M0": {
+      "description": "Unchanged pretrained baseline",
+      "role": "baseline",
+      "status": "COMPLETE",
+      "train_all_active_parameters": false,
+      "train_ctc_head": false,
+      "trainable_encoder_layers": [],
+      "trainable_parameters": 0,
+      "training_condition": "none"
+    },
+    "M1": {
+      "description": "Last two encoder layers and CTC head",
+      "role": "selective_adaptation",
+      "status": "COMPLETE",
+      "train_all_active_parameters": false,
+      "train_ctc_head": true,
+      "trainable_encoder_layers": [
+        10,
+        11
+      ],
+      "trainable_parameters": 14200352,
+      "training_condition": "multi_condition"
+    },
+    "M2": {
+      "description": "Last four encoder layers and CTC head",
+      "role": "selective_adaptation",
+      "status": "COMPLETE",
+      "train_all_active_parameters": false,
+      "train_ctc_head": true,
+      "trainable_encoder_layers": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "trainable_parameters": 28376096,
+      "training_condition": "multi_condition"
+    },
+    "M2-Clean": {
+      "description": "Clean-only adaptation with M2 parameter mask",
+      "role": "noise_augmentation_ablation",
+      "status": "CONDITIONAL",
+      "train_all_active_parameters": false,
+      "train_ctc_head": true,
+      "trainable_encoder_layers": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "trainable_parameters": 28376096,
+      "training_condition": "clean_only"
+    },
+    "M3": {
+      "description": "Full active-parameter fine-tuning",
+      "role": "full_fine_tuning_reference",
+      "status": "PLANNED",
+      "train_all_active_parameters": true,
+      "train_ctc_head": true,
+      "trainable_encoder_layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "trainable_parameters": null,
+      "training_condition": "multi_condition"
+    }
+  },
+  "protocol_version": "2.0",
+  "shared_training_configuration": {
+    "augmentation_sha256": "c78ec883154d0866878478480ffa94955268433b1db70f4f15ed854aafab38b6",
+    "batch_size": 1,
+    "clean_wer_limit": 0.04708945821083578,
+    "ctc_loss_reduction": "mean",
+    "ctc_zero_infinity": false,
+    "development_recipes_sha256": "46585e82a166309c5198d3754d9870883087595a8f99917c354543130efe162a",
+    "epochs": 3,
+    "gradient_clip": 1.0,
+    "layerdrop": 0.0,
+    "learning_rate": 2e-05,
+    "lr_scheduler": "linear_warmup_linear_decay_to_10pct",
+    "noise_manifest_sha256": "76286395f5e6dfac518c502a8bd1a75470bf1cbd0bcea889274000e3e6cde9fe",
+    "precision": "FP32",
+    "schedule_sha256": "b14e2ca60c2593e56e4735a68631d8c82747da430f4896abfcd98a66cbf8046e",
+    "seed": 42,
+    "selection": "minimum_noisy_macro_wer_subject_to_clean_limit",
+    "source_checkpoint_sha256": "44900ff174b8a064a7c14cc1350af71de1477bfe4f6378ff0e6e86011956335d",
+    "spec_augment": false,
+    "speech_manifest_sha256": "7b95dd17c64fbeb8f687a4508b1260a3b4ef685aed6863009f69c3803e5c576e",
+    "test_evaluation": false,
+    "total_steps": 17025,
+    "warmup_steps": 851,
+    "weight_decay": 0.01
+  },
+  "source_model_sha256": "44900ff174b8a064a7c14cc1350af71de1477bfe4f6378ff0e6e86011956335d",
+  "total_parameters": 94396320,
+  "training_policy": {
+    "clean_only_ablation_keeps_speech_order": true,
+    "clean_only_schedule_hash": null,
+    "exclude_inactive_parameters_from_M3": true,
+    "initialize_every_new_model_from_original_M0": true,
+    "layerdrop_enabled": false,
+    "resume_from_full_state_checkpoint": true,
+    "reuse_M1_or_M2_adapted_weights": false,
+    "reuse_probe_checkpoints": false,
+    "shared_multi_condition_schedule": "b14e2ca60c2593e56e4735a68631d8c82747da430f4896abfcd98a66cbf8046e",
+    "spec_augment_enabled": false,
+    "verify_new_trainable_parameter_counts": true
+  }
+}

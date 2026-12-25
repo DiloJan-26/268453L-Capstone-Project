@@ -1,0 +1,62 @@
+{
+  "M0_fallback_does_not_imply_zero_inference_cost": true,
+  "budget_interpretation": "Illustrative adaptation-resource scenarios.",
+  "final_selection_pending": true,
+  "preview_scope": "Existing M0/M1/M2 development results only",
+  "resource_budgets": [
+    {
+      "max_trainable_pct": 5.0,
+      "scenario": "Very low adaptation capacity"
+    },
+    {
+      "max_trainable_pct": 20.0,
+      "scenario": "Limited adaptation capacity"
+    },
+    {
+      "max_trainable_pct": 35.0,
+      "scenario": "Moderate adaptation capacity"
+    },
+    {
+      "max_trainable_pct": 100.0,
+      "scenario": "Unrestricted adaptation capacity"
+    },
+    {
+      "max_peak_allocated_gib": 2.0,
+      "scenario": "Constrained GPU allocation"
+    },
+    {
+      "max_training_step_hours": 2.0,
+      "scenario": "Limited training-step duration"
+    },
+    {
+      "max_peak_allocated_gib": 2.0,
+      "max_trainable_pct": 35.0,
+      "max_training_step_hours": 2.0,
+      "scenario": "Combined resource constraints"
+    }
+  ],
+  "selection_policy": {
+    "ablation_excluded_from_selection": [
+      "M2-Clean"
+    ],
+    "adaptation_candidates": [
+      "M-head",
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "clean_WER_allowed_regression_pp": 2.0,
+    "clean_WER_limit_pct": 4.70894582108357,
+    "fallback_model": "M0",
+    "independent_test_used_for_selection": false,
+    "objective": "minimize_noisy_macro_WER",
+    "require_improvement_over_M0_noisy_WER": true,
+    "resource_budget_scope": "adaptation_only",
+    "selection_dataset": "fixed_development_benchmark",
+    "tie_break_order": [
+      "noisy_macro_WER_pct",
+      "trainable_parameters",
+      "model"
+    ]
+  }
+}
